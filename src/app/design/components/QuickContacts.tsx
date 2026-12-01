@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 
-import { contacts } from "@/content/design/site";
+import { designContent } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 import Icon from "./Icons";
 
 /** Внутренние адреса водим через Link — иначе прайс грузился бы заново */
@@ -21,12 +22,13 @@ const isInternal = (href: string) => href.startsWith("/");
  * растянута на всю ширину.
  */
 export default function QuickContacts() {
+    const { contacts, ui } = designContent(useLang());
     const reduced = useReducedMotion();
 
     return (
         <div
             className="pointer-events-none fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 xl:bottom-auto xl:left-4 xl:top-1/2 xl:-translate-x-0 xl:-translate-y-1/2"
-            aria-label="Быстрая связь"
+            aria-label={ui.quickContactsLabel}
         >
             <ul className="flex flex-row items-center gap-2.5 xl:flex-col xl:gap-4">
                 {contacts.quick.map((item, i) => (

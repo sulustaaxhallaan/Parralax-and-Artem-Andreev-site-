@@ -1,6 +1,8 @@
 "use client";
 
 import { SECTION_WINDOWS } from "@/lib/stage";
+import { designContent } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 
 type Props = {
     active: number;
@@ -12,9 +14,10 @@ type Props = {
  * прыгнуть к нужной секции — на длинной прокрутке это заметно удобнее.
  */
 export default function SectionNav({ active, onGo }: Props) {
+    const { ui } = designContent(useLang());
     return (
         <nav
-            aria-label="Разделы"
+            aria-label={ui.sectionNavLabel}
             className="fixed right-4 top-1/2 z-[60] hidden -translate-y-1/2 md:block"
         >
             <ul className="flex flex-col items-end gap-4">
@@ -23,7 +26,7 @@ export default function SectionNav({ active, onGo }: Props) {
                         <button
                             type="button"
                             onClick={() => onGo(i)}
-                            aria-label={win.label}
+                            aria-label={ui.sections[win.id]}
                             aria-current={i === active ? "true" : undefined}
                             className="group relative flex items-center"
                         >
@@ -38,7 +41,7 @@ export default function SectionNav({ active, onGo }: Props) {
                                     i === active ? "text-accent" : "text-ink-dim"
                                 }`}
                             >
-                                {win.label}
+                                {ui.sections[win.id]}
                             </span>
 
                             <span

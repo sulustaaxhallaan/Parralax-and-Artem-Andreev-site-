@@ -1,9 +1,12 @@
 import Image from "next/image";
 
-import { process } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 import Reveal from "../Reveal";
 
-export default function Process() {
+export default function Process({ lang }: { lang: Lang }) {
+  const { process } = webContent(lang);
+
   return (
     <section className="relative w-full py-28 sm:py-36">
       <div className="shell">
@@ -46,22 +49,16 @@ export default function Process() {
             >
               <Image
                 src={process.genericSite.image}
-                alt="Обычный сайт"
+                alt={process.genericSite.alt}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-cover"
               />
             </div>
             <p className="body-lg mt-5 text-ink-dim">
-              {process.genericSite.caption.split(/(обычный сайт,\s*которых\s*1000)/i).map((part, idx) =>
-                /обычный сайт/i.test(part) ? (
-                  <span key={idx} className="text-accent">
-                    {part}
-                  </span>
-                ) : (
-                  <span key={idx}>{part}</span>
-                )
-              )}
+              {process.genericSite.captionBefore}
+              <span className="text-accent">{process.genericSite.captionAccent}</span>
+              {process.genericSite.captionAfter}
             </p>
           </Reveal>
 
@@ -72,15 +69,16 @@ export default function Process() {
             >
               <Image
                 src={process.finalSite.image}
-                alt="Финальный сайт Coma"
+                alt={process.finalSite.alt}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-cover"
               />
             </div>
             <p className="body-lg mt-5 text-ink-dim">
-              но мы передали{" "}
-              <span className="text-accent">главную идею</span> прямо на экране
+              {process.finalSite.captionBefore}
+              <span className="text-accent">{process.finalSite.captionAccent}</span>
+              {process.finalSite.captionAfter}
             </p>
           </Reveal>
         </div>

@@ -10,6 +10,8 @@
    который так собрать нельзя, хуже, чем не показывать никакой.
 ================================================================== */
 
+import type { Lang } from "./i18n";
+
 export type AiVideoRates = {
     /** шот из готового изображения клиента */
     clientShot: number;
@@ -70,13 +72,79 @@ export const AI_VIDEO_LIMITS = {
     shots: { min: 0, max: 60 },
 } as const;
 
-export function quoteAiVideo(input: AiVideoInput, rates: AiVideoRates): AiVideoResult {
+/* ------------------------------------------------------------------
+   Тексты ошибок на двух языках. Живут здесь, а не в content/: в них
+   подставляются числа, а функции нельзя передать пропом из серверной
+   страницы в клиентский калькулятор — он получает только язык.
+------------------------------------------------------------------ */
+type CountField = "duration" | "clientShots" | "newShots" | "speech";
+
+type Messages = {
+    labels: Record<CountField, string>;
+    required: (label: string) => string;
+    integer: (label: string) => string;
+    range: (label: string, min: number, max: number) => string;
+    noShots: string;
+    tooFewShots: (duration: number, minShots: number, shotMax: number, shots: number) => string;
+    tooManyShots: (shots: number, duration: number) => string;
+    speechTooLong: (speech: number, duration: number) => string;
+};
+
+const NB = "\u00a0";
+
+const MESSAGES: Record<Lang, Messages> = {
+    ru: {
+        labels: {
+            duration: "длительность ролика",
+            clientShots: "число шотов из ваших изображений",
+            newShots: "число AI-шотов",
+            speech: "длительность речи",
+        },
+        required: (label) => `Укажите ${label}.`,
+        integer: (label) => `${capitalize(label)}: только целое число.`,
+        range: (label, min, max) => `${capitalize(label)}: от ${min} до ${max}.`,
+        noShots: "Добавьте хотя бы один шот.",
+        tooFewShots: (duration, minShots, shotMax, shots) =>
+            `Ролику ${duration}${NB}с нужно минимум ${minShots} ${plural(minShots, SHOTS)} ` +
+            `(шот — до ${shotMax}${NB}с), сейчас ${shots}.`,
+        tooManyShots: (shots, duration) =>
+            `${shots} ${plural(shots, SHOTS)} не уложатся в ${duration}${NB}с: на шот нужна хотя бы секунда.`,
+        speechTooLong: (speech, duration) =>
+            `Речь длиннее ролика: ${speech}${NB}с при ролике ${duration}${NB}с.`,
+    },
+    en: {
+        labels: {
+            duration: "video length",
+            clientShots: "number of shots from your images",
+            newShots: "number of AI shots",
+            speech: "speech length",
+        },
+        required: (label) => `Enter the ${label}.`,
+        integer: (label) => `${capitalize(label)}: whole numbers only.`,
+        range: (label, min, max) => `${capitalize(label)}: from ${min} to ${max}.`,
+        noShots: "Add at least one shot.",
+        tooFewShots: (duration, minShots, shotMax, shots) =>
+            `A ${duration}${NB}s video needs at least ${minShots} ${minShots === 1 ? "shot" : "shots"} ` +
+            `(a shot is up to ${shotMax}${NB}s), you have ${shots}.`,
+        tooManyShots: (shots, duration) =>
+            `${shots} ${shots === 1 ? "shot" : "shots"} won't fit into ${duration}${NB}s: each shot needs at least a second.`,
+        speechTooLong: (speech, duration) =>
+            `Speech is longer than the video: ${speech}${NB}s for a ${duration}${NB}s video.`,
+    },
+};
+
+export function quoteAiVideo(
+    input: AiVideoInput,
+    rates: AiVideoRates,
+    lang: Lang = "ru",
+): AiVideoResult {
     const issues: AiVideoIssue[] = [];
     const { duration: dLim, shots: sLim } = AI_VIDEO_LIMITS;
+    const m = MESSAGES[lang];
 
-    const duration = parseCount(input.duration, dLim.min, dLim.max, "duration", "длительность ролика", issues);
-    const clientShots = parseCount(input.clientShots, sLim.min, sLim.max, "clientShots", "число шотов из ваших изображений", issues);
-    const newShots = parseCount(input.newShots, sLim.min, sLim.max, "newShots", "число AI-шотов", issues);
+    const duration = parseCount(input.duration, dLim.min, dLim.max, "duration", m, issues);
+    const clientShots = parseCount(input.clientShots, sLim.min, sLim.max, "clientShots", m, issues);
+    const newShots = parseCount(input.newShots, sLim.min, sLim.max, "newShots", m, issues);
 
     // Согласованность шотов и длительности проверяем, только когда
     // все три числа корректны — иначе сообщение было бы о мусоре.
@@ -84,30 +152,22 @@ export function quoteAiVideo(input: AiVideoInput, rates: AiVideoRates): AiVideoR
         const shots = clientShots + newShots;
         const minShots = Math.ceil(duration / rates.shotMaxSeconds);
         if (shots === 0) {
-            issues.push({ field: "shots", message: "Добавьте хотя бы один шот." });
+            issues.push({ field: "shots", message: m.noShots });
         } else if (shots < minShots) {
             issues.push({
                 field: "shots",
-                message:
-                    `Ролику ${duration}\u00a0с нужно минимум ${minShots} ${plural(minShots, SHOTS)} ` +
-                    `(шот — до ${rates.shotMaxSeconds}\u00a0с), сейчас ${shots}.`,
+                message: m.tooFewShots(duration, minShots, rates.shotMaxSeconds, shots),
             });
         } else if (shots > duration) {
-            issues.push({
-                field: "shots",
-                message: `${shots} ${plural(shots, SHOTS)} не уложатся в ${duration}\u00a0с: на шот нужна хотя бы секунда.`,
-            });
+            issues.push({ field: "shots", message: m.tooManyShots(shots, duration) });
         }
     }
 
     let speech: number | null = null;
     if (input.voice) {
-        speech = parseCount(input.speech, 1, dLim.max, "speech", "длительность речи", issues);
+        speech = parseCount(input.speech, 1, dLim.max, "speech", m, issues);
         if (speech !== null && duration !== null && speech > duration) {
-            issues.push({
-                field: "speech",
-                message: `Речь длиннее ролика: ${speech}\u00a0с при ролике ${duration}\u00a0с.`,
-            });
+            issues.push({ field: "speech", message: m.speechTooLong(speech, duration) });
         }
     }
 
@@ -145,22 +205,23 @@ function parseCount(
     raw: string,
     min: number,
     max: number,
-    field: AiVideoField,
-    label: string,
+    field: CountField,
+    m: Messages,
     issues: AiVideoIssue[],
 ): number | null {
     const value = raw.trim();
+    const label = m.labels[field];
     if (value === "") {
-        issues.push({ field, message: `Укажите ${label}.` });
+        issues.push({ field, message: m.required(label) });
         return null;
     }
     if (!/^\d+$/.test(value)) {
-        issues.push({ field, message: `${capitalize(label)}: только целое число.` });
+        issues.push({ field, message: m.integer(label) });
         return null;
     }
     const n = Number(value);
     if (n < min || n > max) {
-        issues.push({ field, message: `${capitalize(label)}: от ${min} до ${max}.` });
+        issues.push({ field, message: m.range(label, min, max) });
         return null;
     }
     return n;
@@ -180,6 +241,14 @@ export function plural(n: number, forms: Plural): string {
 }
 
 /** «4 500 ₽»: неразрывные пробелы, чтобы сумма не рвалась на две строки. */
+/** Сумма в рублях на языке страницы: «6 200 ₽» / «6,200 RUB» */
+export function formatPrice(n: number, lang: Lang): string {
+    if (lang === "en") {
+        return `${new Intl.NumberFormat("en-US").format(n)}${NB}RUB`;
+    }
+    return formatRub(n);
+}
+
 export function formatRub(n: number): string {
     return `${new Intl.NumberFormat("ru-RU").format(n).replace(/\s/g, "\u00a0")}\u00a0₽`;
 }

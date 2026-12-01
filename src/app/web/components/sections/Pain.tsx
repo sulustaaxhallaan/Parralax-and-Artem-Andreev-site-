@@ -1,11 +1,14 @@
-import { pain, contacts } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 import Reveal from "../Reveal";
 
 /**
  * Сцена этой секции — та же, в которую упирается наезд на телефон,
  * поэтому своего фона у неё нет: она продолжает уже показанный кадр.
  */
-export default function Pain() {
+export default function Pain({ lang }: { lang: Lang }) {
+  const { pain, contacts } = webContent(lang);
+
   return (
     <section id="pain" className="relative w-full overflow-hidden py-28 sm:py-36">
       <div className="shell relative">

@@ -28,8 +28,6 @@ export type SectionId =
 
 export type SectionSpec = {
     id: SectionId;
-    /** подпись в боковой навигации */
-    label: string;
     /** запас прокрутки, пока секция видна целиком (в экранах) */
     hold: number;
 };
@@ -37,19 +35,21 @@ export type SectionSpec = {
 /* Запас подобран так, чтобы секцию успевали прочитать, но прокрутка
    не казалась залипшей: примерно один экран на секцию. Дольше держатся
    только те, где реально много содержимого. */
+/* Подписи секций для навигации — в content/design (ui.sections),
+   чтобы у каждого языка были свои. */
 export const SECTIONS: SectionSpec[] = [
-    { id: "hero", label: "Начало", hold: 0.7 },
-    { id: "about", label: "Обо мне", hold: 1 },
-    { id: "skills", label: "Компетенции", hold: 1.1 },
-    { id: "journey", label: "Мой путь", hold: 1.1 },
+    { id: "hero", hold: 0.7 },
+    { id: "about", hold: 1 },
+    { id: "skills", hold: 1.1 },
+    { id: "journey", hold: 1.1 },
     // Лента кейсов крутится сама по себе (колесо над ней, перетаскивание,
     // свайп), поэтому вертикальной прокрутки ей нужно не больше обычного
-    { id: "cases", label: "Кейсы", hold: 1.5 },
-    { id: "results", label: "Результаты", hold: 0.9 },
+    { id: "cases", hold: 1.5 },
+    { id: "results", hold: 0.9 },
     // Стоит перед контактами: человек уже видел работы и результат,
     // дальше логично показать, как пойдёт работа, — и сразу форма
-    { id: "process", label: "План работы", hold: 1.2 },
-    { id: "contacts", label: "Контакты", hold: 1.6 },
+    { id: "process", hold: 1.2 },
+    { id: "contacts", hold: 1.6 },
 ];
 
 export type SectionWindow = SectionSpec & {

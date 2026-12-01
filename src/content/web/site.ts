@@ -59,6 +59,16 @@ export const privacy = {
 
 export const nav = {
   brand: "PARRALAX ART",
+  /** Подпись панели контактов для экранных дикторов */
+  contactsLabel: "Контакты",
+};
+
+/** Подписи к кадрам наездов камеры (DeviceZoom) */
+export const scenes = {
+  laptopAlt: "Ноутбук с будущим сайтом",
+  planetsAlt: "Планеты и Млечный Путь",
+  phoneAlt: "Телефон с сайтом",
+  fieldAlt: "Человек в поле смотрит на звёзды",
 };
 
 export const hero = {
@@ -80,7 +90,10 @@ export const about = {
     "Меня зовут Артём, 8 лет я работал в сфере дизайна и рекламы, за это время я понял, что лучше всего продаётся не продукт, а идея.",
     "Я помогу вам не просто собрать сайт из шаблона, а настоящее живое и интерактивное присутствие вашего бизнеса в сети.",
   ],
-  pullQuote: "Ваша идея — главный приоритет",
+  /** Цитата собирается из частей: среднее слово подсвечено */
+  pullQuoteBefore: "Ваша ",
+  pullQuoteAccent: "идея",
+  pullQuoteAfter: " — главный приоритет",
   closingLine1: "Я не собираю сайты из блоков.",
   closingLine2: "Я собираю",
   closingAccent: "ВПЕЧАТЛЕНИЕ О КОМПАНИИ.",
@@ -160,14 +173,21 @@ export const process = {
       height: 675,
     },
   ],
+  /* Подписи собираются из частей: средняя подсвечена */
   genericSite: {
-    caption: "Мы бы могли сделать обычный сайт, которых 1000",
+    alt: "Обычный сайт",
+    captionBefore: "Мы бы могли сделать ",
+    captionAccent: "обычный сайт, которых 1000",
+    captionAfter: "",
     image: "/images/process/generic-site.webp",
     width: 1200,
     height: 573,
   },
   finalSite: {
-    caption: "но мы передали главную идею прямо на экране",
+    alt: "Финальный сайт Coma",
+    captionBefore: "но мы передали ",
+    captionAccent: "главную идею",
+    captionAfter: " прямо на экране",
     image: "/images/process/final-site.webp",
     width: 1200,
     height: 618,
@@ -211,9 +231,20 @@ export type PricingTier = {
   align: "left" | "right";
 };
 
-export const pricing: { eyebrow: string; title: string; tiers: PricingTier[] } = {
+export const pricing: {
+  eyebrow: string;
+  title: string;
+  /** Кнопка под тарифом: «Обсудить «СТАРТ»» */
+  discussLabel: (name: string) => string;
+  /** Готовое сообщение в WhatsApp по кнопке тарифа */
+  whatsappMessage: (name: string, price: string) => string;
+  tiers: PricingTier[];
+} = {
   eyebrow: "Тарифы",
   title: "Выберите план полёта",
+  discussLabel: (name) => `Обсудить «${name}»`,
+  whatsappMessage: (name, price) =>
+    `Здравствуйте! Интересует тариф «${name}» (${price}).`,
   tiers: [
     {
       id: "impulse",

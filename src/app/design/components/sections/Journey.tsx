@@ -2,12 +2,14 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 
-import { journey } from "@/content/design/site";
+import { designContent } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 import TypeLine from "../motion/TypeLine";
 import RevealWords from "../motion/RevealWords";
 import Reveal from "../motion/Reveal";
 
 export default function Journey({ active }: { active: boolean }) {
+    const { journey } = designContent(useLang());
     const reduced = useReducedMotion();
 
     return (

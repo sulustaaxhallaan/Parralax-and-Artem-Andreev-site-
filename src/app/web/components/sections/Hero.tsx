@@ -1,4 +1,5 @@
-import { hero, nav, demoRequest, whatsappWith } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 import { ArrowDownIcon } from "../Icons";
 
 /**
@@ -9,7 +10,9 @@ import { ArrowDownIcon } from "../Icons";
  * крупных вещах — надпись бренда, заголовок и подпись, — а всё
  * остальное убрано, чтобы не дробить кадр.
  */
-export default function Hero() {
+export default function Hero({ lang }: { lang: Lang }) {
+  const { hero, nav, demoRequest, whatsappWith } = webContent(lang);
+
   return (
     /* Снизу на узких экранах закреплена панель контактов — оставляем
        под неё поле, иначе подпись уходит под неё. */

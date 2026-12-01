@@ -1,18 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-    about,
-    cases,
-    contacts,
-    footer,
-    hero,
-    journey,
-    pricesLink,
-    process,
-    results,
-    skills,
-} from "@/content/design/site";
+import { designContent, type DesignContent } from "@/content/design";
+import type { Lang } from "@/lib/i18n";
 import Icon from "../Icons";
 import CasesCarousel from "./CasesCarousel";
 
@@ -34,15 +24,18 @@ import CasesCarousel from "./CasesCarousel";
  * состояние нужно только карусели и просмотрщику.
  */
 
-export default function MobileSite() {
+export default function MobileSite({ lang }: { lang: Lang }) {
+    const c = designContent(lang);
+    const { cases } = c;
+
     return (
         <div className="relative">
             <PageBackground />
 
-            <Hero />
-            <About />
-            <Skills />
-            <Journey />
+            <Hero c={c} />
+            <About c={c} />
+            <Skills c={c} />
+            <Journey c={c} />
 
             <Section eyebrow={cases.eyebrow} title={cases.title} bleed>
                 <p className="px-5 text-[0.9rem] leading-[1.7] text-ink-dim">
@@ -53,9 +46,9 @@ export default function MobileSite() {
                 </div>
             </Section>
 
-            <Results />
-            <Process />
-            <Contacts />
+            <Results c={c} />
+            <Process c={c} />
+            <Contacts c={c} />
         </div>
     );
 }
@@ -108,7 +101,8 @@ function Section({
     );
 }
 
-function Hero() {
+function Hero({ c }: { c: DesignContent }) {
+    const { hero, pricesLink } = c;
     return (
         <section className="flex min-h-[88svh] flex-col justify-center px-5 py-16">
             <p className="eyebrow">{hero.name}</p>
@@ -142,7 +136,8 @@ function Hero() {
     );
 }
 
-function About() {
+function About({ c }: { c: DesignContent }) {
+    const { about } = c;
     return (
         <Section eyebrow={about.eyebrow} title={about.title}>
             <div className="space-y-4">
@@ -191,7 +186,8 @@ function About() {
     );
 }
 
-function Skills() {
+function Skills({ c }: { c: DesignContent }) {
+    const { skills } = c;
     return (
         <Section eyebrow={skills.eyebrow} title={skills.title}>
             <p className="text-[0.9rem] leading-[1.7] text-ink-dim">
@@ -233,7 +229,8 @@ function Skills() {
     );
 }
 
-function Journey() {
+function Journey({ c }: { c: DesignContent }) {
+    const { journey } = c;
     return (
         <Section eyebrow={journey.eyebrow} title={journey.title}>
             <p className="text-[0.9rem] leading-[1.7] text-ink-dim">
@@ -276,7 +273,8 @@ function Journey() {
     );
 }
 
-function Results() {
+function Results({ c }: { c: DesignContent }) {
+    const { results } = c;
     return (
         <Section title={results.title}>
             <ul className="space-y-6">
@@ -298,7 +296,8 @@ function Results() {
     );
 }
 
-function Process() {
+function Process({ c }: { c: DesignContent }) {
+    const { process } = c;
     return (
         <Section eyebrow={process.eyebrow} title={process.title}>
             <ol className="space-y-7">
@@ -324,7 +323,8 @@ function Process() {
     );
 }
 
-function Contacts() {
+function Contacts({ c }: { c: DesignContent }) {
+    const { contacts, pricesLink, footer } = c;
     return (
         <Section eyebrow={contacts.eyebrow} title={contacts.title}>
             <p className="text-[0.92rem] leading-[1.7] text-ink-dim">

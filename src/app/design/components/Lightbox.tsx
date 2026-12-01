@@ -11,7 +11,8 @@ import {
 import { createPortal } from "react-dom";
 import Image from "next/image";
 
-import type { CaseShot } from "@/content/design/site";
+import { designContent, type CaseShot } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 
 /**
  * Просмотр работ в полном размере.
@@ -44,6 +45,7 @@ type Props = {
 };
 
 export default function Lightbox({ shots, index, title, onClose }: Props) {
+    const { ui } = designContent(useLang());
     const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
 
     const [i, setI] = useState(0);
@@ -114,7 +116,7 @@ export default function Lightbox({ shots, index, title, onClose }: Props) {
         <div
             role="dialog"
             aria-modal="true"
-            aria-label={`${title} — просмотр работ`}
+            aria-label={ui.lightbox.label(title)}
             className="lightbox-in fixed inset-0 z-[100] flex flex-col bg-[rgba(3,6,13,0.96)] backdrop-blur-sm"
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
@@ -135,7 +137,7 @@ export default function Lightbox({ shots, index, title, onClose }: Props) {
                 <button
                     type="button"
                     onClick={onClose}
-                    aria-label="Закрыть"
+                    aria-label={ui.lightbox.close}
                     className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-ink-dim transition-colors duration-300 hover:border-[rgba(127,210,240,0.5)] hover:text-accent"
                 >
                     <svg
@@ -193,7 +195,7 @@ export default function Lightbox({ shots, index, title, onClose }: Props) {
                                 key={s.src}
                                 type="button"
                                 onClick={() => setI(n)}
-                                aria-label={`Работа ${n + 1}`}
+                                aria-label={ui.lightbox.work(n + 1)}
                                 aria-current={n === i}
                                 className={`relative h-11 w-14 shrink-0 overflow-hidden rounded-md border transition-colors duration-300 sm:h-14 sm:w-20 ${
                                     n === i
@@ -226,11 +228,12 @@ function Arrow({
     side: "left" | "right";
     onClick: () => void;
 }) {
+    const { ui } = designContent(useLang());
     return (
         <button
             type="button"
             onClick={onClick}
-            aria-label={side === "left" ? "Предыдущая работа" : "Следующая работа"}
+            aria-label={side === "left" ? ui.lightbox.prev : ui.lightbox.next}
             className={`absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-[rgba(3,6,13,0.6)] text-ink-dim backdrop-blur-sm transition-colors duration-300 hover:border-[rgba(127,210,240,0.5)] hover:text-accent ${
                 side === "left" ? "left-1 sm:left-4" : "right-1 sm:right-4"
             }`}

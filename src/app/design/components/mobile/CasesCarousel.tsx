@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
-import { cases, type CaseItem } from "@/content/design/site";
+import { designContent, type CaseItem } from "@/content/design";
+import type { Lang } from "@/lib/i18n";
+import { useLang } from "@/lib/lang-context";
 import Lightbox from "../Lightbox";
 
 /**
@@ -20,15 +22,24 @@ import Lightbox from "../Lightbox";
 
 type Flat = CaseItem & { year: string; caption: string };
 
-const WORKS: Flat[] = cases.years.flatMap((group) =>
-    group.items.map((item) => ({
-        ...item,
-        year: group.year,
-        caption: group.caption,
-    })),
-);
+/** Все работы подряд, на каждом языке — считаем один раз при загрузке */
+const flatten = (lang: Lang): Flat[] =>
+    designContent(lang).cases.years.flatMap((group) =>
+        group.items.map((item) => ({
+            ...item,
+            year: group.year,
+            caption: group.caption,
+        })),
+    );
+const WORKS_BY_LANG: Record<Lang, Flat[]> = {
+    ru: flatten("ru"),
+    en: flatten("en"),
+};
 
 export default function CasesCarousel() {
+    const lang = useLang();
+    const { ui } = designContent(lang);
+    const WORKS = WORKS_BY_LANG[lang];
     const railRef = useRef<HTMLDivElement>(null);
     const [current, setCurrent] = useState(0);
     const [view, setView] = useState<Flat | null>(null);
@@ -50,7 +61,7 @@ export default function CasesCarousel() {
                     card.offsetWidth +
                     parseFloat(getComputedStyle(el).columnGap || "0");
                 const i = Math.round(el.scrollLeft / step);
-                setCurrent(Math.max(0, Math.min(WORKS.length - 1, i)));
+                setCurrent(Math.max(0, Math.min(el.children.length - 1, i)));
             });
         };
 
@@ -99,7 +110,7 @@ export default function CasesCarousel() {
                         <button
                             type="button"
                             onClick={() => setView(item)}
-                            aria-label={`${item.title} — открыть в полном размере`}
+                            aria-label={ui.openFull(item.title)}
                             className="block w-full text-left"
                         >
                             <div className="glass relative aspect-[4/5] overflow-hidden rounded-2xl">
@@ -145,7 +156,7 @@ export default function CasesCarousel() {
 
                 <div className="mt-4 flex items-center justify-between">
                     <NavButton
-                        label="Предыдущая работа"
+                        label={ui.lightbox.prev}
                         disabled={current === 0}
                         onClick={() => goTo(current - 1)}
                     >
@@ -153,11 +164,11 @@ export default function CasesCarousel() {
                     </NavButton>
 
                     <span className="text-[0.72rem] uppercase tracking-[0.2em] text-ink-faint">
-                        Листайте вбок
+                        {ui.swipeHint}
                     </span>
 
                     <NavButton
-                        label="Следующая работа"
+                        label={ui.lightbox.next}
                         disabled={current === WORKS.length - 1}
                         onClick={() => goTo(current + 1)}
                     >

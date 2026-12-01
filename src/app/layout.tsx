@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Geist } from "next/font/google";
 
+import { alternatesFor } from "@/lib/i18n";
+
 import "./globals.css";
 
 /* Шрифты обоих сайтов грузит корневой layout: переменные должны быть
@@ -43,6 +45,10 @@ const avante = localFont({
 /* Метаданные корня описывают экран выбора. У каждого сайта свои —
    они заданы в его собственном layout и перекрывают эти. */
 export const metadata: Metadata = {
+    /* Адрес сайта нужен, чтобы ссылки на языковые версии (hreflang)
+       и превью в соцсетях собирались в полные адреса */
+    metadataBase: new URL("https://parallax-art.ru"),
+    alternates: alternatesFor("/", "ru"),
     title: "Артём Андреев — графический дизайн и сайты",
     description:
         "Два направления работы: графический дизайн — брендинг, наружная реклама и полиграфия; Parralax Art — сайты со скролл-анимациями.",

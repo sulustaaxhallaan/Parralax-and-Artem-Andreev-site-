@@ -1,8 +1,11 @@
-import { objections } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 import Reveal from "../Reveal";
 import DemoCta from "../DemoCta";
 
-export default function Objections() {
+export default function Objections({ lang }: { lang: Lang }) {
+  const { objections } = webContent(lang);
+
   return (
     <section className="relative w-full py-28 sm:py-36">
       <div className="shell">
@@ -14,7 +17,7 @@ export default function Objections() {
         </Reveal>
 
         <Reveal delay={0.1} className="mt-12">
-          <DemoCta label={objections.ctaLabel} />
+          <DemoCta label={objections.ctaLabel} lang={lang} />
         </Reveal>
 
         <ul className="mt-20 space-y-6">

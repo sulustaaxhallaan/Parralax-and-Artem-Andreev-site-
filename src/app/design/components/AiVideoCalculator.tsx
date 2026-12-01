@@ -5,7 +5,7 @@ import { useId, useRef, useState } from "react";
 import type { aiVideo } from "@/content/design/prices";
 import {
     AI_VIDEO_LIMITS,
-    formatRub,
+    formatPrice,
     quoteAiVideo,
     type AiVideoField,
     type AiVideoInput,
@@ -13,6 +13,7 @@ import {
     type AiVideoQuote,
     type AiVideoRates,
 } from "@/lib/aiVideoQuote";
+import type { Lang } from "@/lib/i18n";
 
 type Texts = (typeof aiVideo)["calculator"];
 
@@ -32,18 +33,22 @@ export default function AiVideoCalculator({
     rates,
     texts,
     whatsappHref,
+    lang = "ru",
 }: {
     rates: AiVideoRates;
     texts: Texts;
     /** ссылка wa.me без текста — сообщение калькулятор добавит сам */
     whatsappHref: string;
+    /** язык ошибок и сумм; на английской странице озвучка по умолчанию английская */
+    lang?: Lang;
 }) {
-    const [form, setForm] = useState<AiVideoInput>(START);
+    const [form, setForm] = useState<AiVideoInput>({ ...START, language: lang });
+    const money = (n: number) => formatPrice(n, lang);
     const speechRef = useRef<HTMLInputElement>(null);
     const titleId = useId();
     const shotsErrorId = useId();
 
-    const { issues, quote } = quoteAiVideo(form, rates);
+    const { issues, quote } = quoteAiVideo(form, rates, lang);
     const errorOf = (field: AiVideoField) =>
         issues.find((issue) => issue.field === field)?.message;
     const set = <K extends keyof AiVideoInput>(key: K, value: AiVideoInput[K]) =>
@@ -77,6 +82,7 @@ export default function AiVideoCalculator({
                     className="grid content-start gap-5"
                 >
                     <NumberField
+                        stepLabels={texts.stepper}
                         label={fields.duration}
                         value={form.duration}
                         onChange={(value) => set("duration", value)}
@@ -87,6 +93,7 @@ export default function AiVideoCalculator({
                     <div>
                         <div className="grid gap-5 sm:grid-cols-2">
                             <NumberField
+                                stepLabels={texts.stepper}
                                 label={fields.newShots}
                                 value={form.newShots}
                                 onChange={(value) => set("newShots", value)}
@@ -96,6 +103,7 @@ export default function AiVideoCalculator({
                                 stepper
                             />
                             <NumberField
+                                stepLabels={texts.stepper}
                                 label={fields.clientShots}
                                 value={form.clientShots}
                                 onChange={(value) => set("clientShots", value)}
@@ -128,6 +136,7 @@ export default function AiVideoCalculator({
                     {form.voice ? (
                         <div className="grid gap-5 border-l border-[rgba(127,210,240,0.34)] pl-4">
                             <NumberField
+                                stepLabels={texts.stepper}
                                 inputRef={speechRef}
                                 label={fields.speech}
                                 value={form.speech}
@@ -161,11 +170,11 @@ export default function AiVideoCalculator({
                     <dl className="mt-4 grid gap-3.5 text-[0.88rem] sm:text-[0.95rem]">
                         <Line
                             label={result.newShots}
-                            value={quote ? formatRub(quote.newShots.sum) : "—"}
+                            value={quote ? money(quote.newShots.sum) : "—"}
                         />
                         <Line
                             label={result.clientShots}
-                            value={quote ? formatRub(quote.clientShots.sum) : "—"}
+                            value={quote ? money(quote.clientShots.sum) : "—"}
                         />
                         <Line label={result.montage} value={result.montageIncluded} />
                         <Line
@@ -174,7 +183,7 @@ export default function AiVideoCalculator({
                                 !form.voice
                                     ? result.voiceNone
                                     : quote?.voice
-                                      ? formatRub(quote.voice.sum)
+                                      ? money(quote.voice.sum)
                                       : "—"
                             }
                         />
@@ -190,7 +199,7 @@ export default function AiVideoCalculator({
                             aria-live="polite"
                             className="display text-[clamp(1.5rem,3.2vw,2.1rem)] text-accent"
                         >
-                            {quote ? formatRub(quote.total) : "—"}
+                            {quote ? money(quote.total) : "—"}
                         </output>
                     </div>
                     {!quote ? (
@@ -203,7 +212,7 @@ export default function AiVideoCalculator({
 
                     <a
                         href={`${whatsappHref}?text=${encodeURIComponent(
-                            whatsappMessage(form, quote, texts),
+                            whatsappMessage(form, quote, texts, money),
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -220,24 +229,29 @@ export default function AiVideoCalculator({
 /* Сообщение для WhatsApp: что человек посчитал, построчно. Если
    параметры не сходятся, суммы нет — отправляем одно приветствие,
    а не цифры, которые калькулятор сам не принял. */
-function whatsappMessage(form: AiVideoInput, quote: AiVideoQuote | null, texts: Texts) {
-    const { whatsapp, result, languages } = texts;
+function whatsappMessage(
+    form: AiVideoInput,
+    quote: AiVideoQuote | null,
+    texts: Texts,
+    money: (n: number) => string,
+) {
+    const { whatsapp, result, languages, units } = texts;
     if (!quote) return whatsapp.greeting;
 
     // Неразрывные пробелы из сумм в мессенджере не нужны
     const plain = (text: string) => text.replace(/\s/g, " ");
     const voice = quote.voice
-        ? `${quote.voice.seconds} с, ${languages[quote.voice.language].toLowerCase()}`
+        ? `${quote.voice.seconds} ${units.seconds}, ${languages[quote.voice.language].toLowerCase()}`
         : result.voiceNone;
 
     return [
         whatsapp.greeting,
         "",
-        `${whatsapp.duration}: ${form.duration.trim()} с`,
+        `${whatsapp.duration}: ${form.duration.trim()} ${units.seconds}`,
         `${result.newShots}: ${quote.newShots.count}`,
         `${whatsapp.clientShots}: ${quote.clientShots.count}`,
         `${result.voice}: ${voice}`,
-        `${whatsapp.total}: ${plain(formatRub(quote.total))}`,
+        `${whatsapp.total}: ${plain(money(quote.total))}`,
     ].join("\n");
 }
 
@@ -271,6 +285,7 @@ function NumberField({
     max,
     stepper = false,
     inputRef,
+    stepLabels,
 }: {
     label: string;
     value: string;
@@ -281,6 +296,7 @@ function NumberField({
     max: number;
     stepper?: boolean;
     inputRef?: React.Ref<HTMLInputElement>;
+    stepLabels: Texts["stepper"];
 }) {
     const id = useId();
     const errorId = `${id}-error`;
@@ -318,7 +334,7 @@ function NumberField({
             {stepper ? (
                 <div className="mt-2 flex gap-2">
                     <StepButton
-                        label={`Уменьшить: ${label}`}
+                        label={`${stepLabels.decrease}: ${label}`}
                         disabled={parsed === null || parsed <= 0}
                         onClick={() => step(-1)}
                     >
@@ -326,7 +342,7 @@ function NumberField({
                     </StepButton>
                     {input}
                     <StepButton
-                        label={`Увеличить: ${label}`}
+                        label={`${stepLabels.increase}: ${label}`}
                         disabled={parsed === null || parsed >= max}
                         onClick={() => step(1)}
                     >

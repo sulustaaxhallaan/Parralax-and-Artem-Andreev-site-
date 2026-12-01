@@ -21,7 +21,11 @@ const WIDTHS = [256, 384, 640, 828, 1080, 1440, 1920, 2560];
 const IMAGE_DIRS = ["about", "cases", "images"];
 /** Те же расширения, что режет export-images.mjs; рядом лежит, например, manifest.json */
 const RASTER = new Set([".webp", ".png", ".jpg", ".jpeg"]);
-const ROUTES = ["/", "/design", "/design/prices", "/web"];
+// Английская версия — те же страницы с приставкой /en
+const ROUTES = [
+    "/", "/design", "/design/prices", "/web",
+    "/en", "/en/design", "/en/design/prices", "/en/web",
+];
 
 async function isFile(p) {
     try {
