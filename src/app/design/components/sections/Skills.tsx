@@ -1,11 +1,13 @@
 "use client";
 
-import { skills } from "@/content/design/site";
+import { designContent } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 import TypeLine from "../motion/TypeLine";
 import RevealWords from "../motion/RevealWords";
 import Reveal from "../motion/Reveal";
 
 export default function Skills({ active }: { active: boolean }) {
+    const { skills } = designContent(useLang());
     return (
         <div className="w-full max-w-6xl px-6 sm:px-10">
             <Reveal active={active} y={14}>

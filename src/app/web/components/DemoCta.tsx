@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 
-import { demoFormUrl, privacy, demoRequest, whatsappWith } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 
 /**
  * Кнопка заявки на демо с согласием на обработку персональных данных.
@@ -11,7 +12,8 @@ import { demoFormUrl, privacy, demoRequest, whatsappWith } from "@/content/web/s
  * ссылка: так на форму нельзя попасть ни щелчком, ни с клавиатуры, ни
  * через «открыть в новой вкладке» из контекстного меню.
  */
-export default function DemoCta({ label }: { label: string }) {
+export default function DemoCta({ label, lang }: { label: string; lang: Lang }) {
+  const { demoFormUrl, privacy, demoRequest, whatsappWith } = webContent(lang);
   const [agreed, setAgreed] = useState(false);
   const id = useId();
 

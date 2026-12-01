@@ -9,7 +9,8 @@ import {
 } from "react";
 import Image from "next/image";
 
-import { cases, type CaseItem } from "@/content/design/site";
+import { designContent, type CaseItem } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 import TypeLine from "../motion/TypeLine";
 import Reveal from "../motion/Reveal";
 import Lightbox from "../Lightbox";
@@ -38,6 +39,7 @@ const EDGE = 2;
 const BOX = "w-[clamp(150px,34vh,520px)]";
 
 export default function Cases({ active }: { active: boolean }) {
+    const { cases, ui } = designContent(useLang());
     const railRef = useRef<HTMLDivElement>(null);
     const yearRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -362,12 +364,10 @@ export default function Cases({ active }: { active: boolean }) {
                         {/* На тачскрине про мышь писать незачем */}
                         <p className="mt-4 text-[0.66rem] tracking-[0.14em] text-ink-faint sm:text-[0.76rem] [@media(max-height:560px)]:mt-2 [@media(max-height:560px)]:text-[0.66rem]">
                             <span className="hidden [@media(hover:hover)]:inline">
-                                Тяните ленту мышью или крутите колесо над ней.
-                                Клик по работе — открыть в полном размере
+                                {ui.casesHintMouse}
                             </span>
                             <span className="[@media(hover:hover)]:hidden">
-                                Листайте ленту вбок. Нажмите на работу, чтобы
-                                увеличить
+                                {ui.casesHintTouch}
                             </span>
                         </p>
                     </div>
@@ -385,6 +385,7 @@ export default function Cases({ active }: { active: boolean }) {
 }
 
 function CaseCard({ item, onOpen }: { item: CaseItem; onOpen: () => void }) {
+    const { ui } = designContent(useLang());
     const cover = item.shots[0];
     const more = item.shots.length;
 
@@ -392,7 +393,7 @@ function CaseCard({ item, onOpen }: { item: CaseItem; onOpen: () => void }) {
         <button
             type="button"
             onClick={onOpen}
-            aria-label={`${item.title} — открыть в полном размере`}
+            aria-label={ui.openFull(item.title)}
             className={`group shrink-0 text-left ${BOX}`}
         >
             <div className="glass relative aspect-square w-full overflow-hidden rounded-xl transition-colors duration-300 group-hover:border-[rgba(127,210,240,0.45)]">

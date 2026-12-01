@@ -1,4 +1,5 @@
-import { operator, privacy } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 
 /**
  * Подвал со сведениями об операторе персональных данных. Держится
@@ -8,7 +9,9 @@ import { operator, privacy } from "@/content/web/site";
  * Снизу оставлен запас под панель контактов — на узких экранах она
  * висит поверх страницы и иначе перекрыла бы последнюю строку.
  */
-export default function Footer() {
+export default function Footer({ lang }: { lang: Lang }) {
+  const { operator, privacy } = webContent(lang);
+
   return (
     <footer className="relative w-full border-t border-line py-14 pb-32 lg:pb-14">
       <div className="shell flex flex-col gap-6 text-[clamp(0.85rem,1vw,1rem)] leading-relaxed text-ink-faint lg:flex-row lg:items-start lg:justify-between">

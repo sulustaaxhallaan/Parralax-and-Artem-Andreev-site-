@@ -1,9 +1,12 @@
 import Image from "next/image";
 
-import { about } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 import Reveal from "../Reveal";
 
-export default function About() {
+export default function About({ lang }: { lang: Lang }) {
+  const { about } = webContent(lang);
+
   return (
     <section className="relative w-full py-28 sm:py-36">
       <div className="shell relative">
@@ -35,7 +38,9 @@ export default function About() {
 
             <Reveal delay={0.16} className="mt-10">
               <p className="display text-[clamp(1.4rem,3vw,2.4rem)] text-ink">
-                Ваша <span className="text-accent">идея</span> — главный приоритет
+                {about.pullQuoteBefore}
+                <span className="text-accent">{about.pullQuoteAccent}</span>
+                {about.pullQuoteAfter}
               </p>
             </Reveal>
           </div>

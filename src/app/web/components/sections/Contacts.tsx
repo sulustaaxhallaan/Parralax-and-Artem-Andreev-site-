@@ -1,8 +1,11 @@
-import { contactsSection, contacts } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 import Reveal from "../Reveal";
 import { PhoneIcon, MailIcon, TelegramIcon } from "../Icons";
 
-export default function Contacts() {
+export default function Contacts({ lang }: { lang: Lang }) {
+  const { contactsSection, contacts } = webContent(lang);
+
   return (
     <section className="relative flex min-h-[85svh] w-full flex-col justify-between py-28">
       <div className="shell text-center">

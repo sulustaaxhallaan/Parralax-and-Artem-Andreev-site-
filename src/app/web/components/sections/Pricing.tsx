@@ -1,13 +1,11 @@
-import { pricing, contacts } from "@/content/web/site";
-import type { PricingTier } from "@/content/web/site";
+import { webContent, type PricingTier, type WebContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 import ParallaxImage from "../ParallaxImage";
 import Reveal from "../Reveal";
 
-function waLinkFor(tier: PricingTier) {
-  const text = encodeURIComponent(
-    `Здравствуйте! Интересует тариф «${tier.name}» (${tier.price}).`
-  );
-  return `${contacts.whatsappUrl}?text=${text}`;
+function waLinkFor(t: WebContent, tier: PricingTier) {
+  const text = encodeURIComponent(t.pricing.whatsappMessage(tier.name, tier.price));
+  return `${t.contacts.whatsappUrl}?text=${text}`;
 }
 
 /**
@@ -20,7 +18,7 @@ function waLinkFor(tier: PricingTier) {
  * высоты, и на широком окне кадры уезжали относительно тарифов.
  * Стык смягчает широкое растворение по краям — см. fade.
  */
-function TierCard({ tier }: { tier: PricingTier }) {
+function TierCard({ t, tier }: { t: WebContent; tier: PricingTier }) {
   return (
     <section
       id={`tier-${tier.id}`}
@@ -93,13 +91,13 @@ function TierCard({ tier }: { tier: PricingTier }) {
 
           <Reveal delay={0.34} className="mt-11">
             <a
-              href={waLinkFor(tier)}
+              href={waLinkFor(t, tier)}
               target="_blank"
               rel="noreferrer noopener"
               className="body-lg inline-flex items-center justify-center rounded-full px-10 py-5 font-semibold tracking-wide text-[var(--bg)] transition-transform hover:scale-105"
               style={{ backgroundColor: tier.accent }}
             >
-              Обсудить «{tier.name}»
+              {t.pricing.discussLabel(tier.name)}
             </a>
           </Reveal>
         </div>
@@ -108,7 +106,10 @@ function TierCard({ tier }: { tier: PricingTier }) {
   );
 }
 
-export default function Pricing() {
+export default function Pricing({ lang }: { lang: Lang }) {
+  const t = webContent(lang);
+  const { pricing } = t;
+
   return (
     <div id="pricing" className="relative w-full">
       <div className="shell pt-28 text-center">
@@ -122,7 +123,7 @@ export default function Pricing() {
 
       <div className="relative">
         {pricing.tiers.map((tier) => (
-          <TierCard key={tier.id} tier={tier} />
+          <TierCard key={tier.id} t={t} tier={tier} />
         ))}
       </div>
     </div>

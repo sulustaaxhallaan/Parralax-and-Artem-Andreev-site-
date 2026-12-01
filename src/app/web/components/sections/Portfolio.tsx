@@ -1,9 +1,12 @@
 import Image from "next/image";
 
-import { portfolio } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 import Reveal from "../Reveal";
 
-export default function Portfolio() {
+export default function Portfolio({ lang }: { lang: Lang }) {
+  const { portfolio } = webContent(lang);
+
   return (
     <section id="portfolio" className="relative w-full py-28 sm:py-36">
       <div className="shell">

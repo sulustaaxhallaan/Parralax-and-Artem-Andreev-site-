@@ -542,7 +542,7 @@ export const cases = {
                 },
             ],
         },
-    ] satisfies CaseYear[],
+    ] satisfies CaseYear[] as CaseYear[],
 };
 
 export const results = {
@@ -701,4 +701,37 @@ export const contacts = {
 
 export const footer = {
     note: `© ${new Date().getFullYear()} Андреев Артём · parralax_art`,
+};
+
+/* ------------------------------------------------------------------
+   ПОДПИСИ ИНТЕРФЕЙСА: навигация, просмотрщик работ, подсказки.
+   Часть из них видна только экранным дикторам (aria-label).
+------------------------------------------------------------------ */
+export const ui = {
+    /** подписи точек навигации справа — по id секции из lib/stage.ts */
+    sections: {
+        hero: "Начало",
+        about: "Обо мне",
+        skills: "Компетенции",
+        journey: "Мой путь",
+        cases: "Кейсы",
+        results: "Результаты",
+        process: "План работы",
+        contacts: "Контакты",
+    },
+    sectionNavLabel: "Разделы",
+    quickContactsLabel: "Быстрая связь",
+    modelLabel: "Трёхмерная модель: потяните, чтобы повернуть",
+    casesHintMouse:
+        "Тяните ленту мышью или крутите колесо над ней. Клик по работе — открыть в полном размере",
+    casesHintTouch: "Листайте ленту вбок. Нажмите на работу, чтобы увеличить",
+    swipeHint: "Листайте вбок",
+    openFull: (title: string) => `${title} — открыть в полном размере`,
+    lightbox: {
+        label: (title: string) => `${title} — просмотр работ`,
+        close: "Закрыть",
+        work: (n: number) => `Работа ${n}`,
+        prev: "Предыдущая работа",
+        next: "Следующая работа",
+    },
 };

@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 
-import { about } from "@/content/design/site";
+import { designContent } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 import TypeLine from "../motion/TypeLine";
 import RevealWords from "../motion/RevealWords";
 import Reveal from "../motion/Reveal";
@@ -46,6 +47,7 @@ const PLACEMENT: Record<string, string> = {
 };
 
 export default function About({ active }: { active: boolean }) {
+    const { about } = designContent(useLang());
     return (
         <div className="grid w-full max-w-6xl gap-10 px-6 sm:px-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
             <div>

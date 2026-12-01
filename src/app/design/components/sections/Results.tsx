@@ -9,11 +9,13 @@ import {
     useTransform,
 } from "framer-motion";
 
-import { results } from "@/content/design/site";
+import { designContent } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 import TypeLine from "../motion/TypeLine";
 import Reveal from "../motion/Reveal";
 
 export default function Results({ active }: { active: boolean }) {
+    const { results } = designContent(useLang());
     return (
         <div className="w-full max-w-5xl px-6 text-center sm:px-10">
             {/* Надзаголовка здесь нет: он дублировал бы сам заголовок */}

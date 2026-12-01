@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 
-import { hero, pricesLink } from "@/content/design/site";
+import { designContent } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import Icon from "../Icons";
 import TypeLine from "../motion/TypeLine";
@@ -15,6 +16,7 @@ import Reveal from "../motion/Reveal";
 const HeroModel = dynamic(() => import("./HeroModel"), { ssr: false });
 
 export default function Hero({ active }: { active: boolean }) {
+    const { hero, pricesLink } = designContent(useLang());
     const reduced = useReducedMotion();
 
     /* Тот же порог, что у lg в Tailwind. На телефоне фигура выходила

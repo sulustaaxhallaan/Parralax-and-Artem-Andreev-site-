@@ -9,6 +9,9 @@ import {
 } from "react";
 import { useReducedMotion } from "framer-motion";
 
+import { designContent } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
+
 /* Поворотная лента нарезана из видео скриптом scripts/hero-frames.py.
    Фон в кадрах сохранён: он почти совпадает с фоном сайта, а стык
    растворяет маска EDGE_MASK ниже. */
@@ -55,6 +58,7 @@ type Props = {
 };
 
 export default function HeroModel({ active, className = "" }: Props) {
+    const { ui } = designContent(useLang());
     const reduced = useReducedMotion();
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -225,7 +229,7 @@ export default function HeroModel({ active, className = "" }: Props) {
                     ref={canvasRef}
                     width={W}
                     height={H}
-                    aria-label="Трёхмерная модель: потяните, чтобы повернуть"
+                    aria-label={ui.modelLabel}
                     onPointerDown={onPointerDown}
                     onPointerMove={onPointerMove}
                     onPointerUp={endDrag}

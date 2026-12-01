@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 
-import { contacts, footer, pricesLink } from "@/content/design/site";
+import { designContent } from "@/content/design";
+import { useLang } from "@/lib/lang-context";
 import Icon from "../Icons";
 import TypeLine from "../motion/TypeLine";
 import RevealWords from "../motion/RevealWords";
 import Reveal from "../motion/Reveal";
 
 export default function Contacts({ active }: { active: boolean }) {
+    const { contacts, footer, pricesLink } = designContent(useLang());
     return (
         <div className="w-full max-w-6xl px-6 sm:px-10">
             {/* Раньше секция была в две колонки: контакты и форма обратной

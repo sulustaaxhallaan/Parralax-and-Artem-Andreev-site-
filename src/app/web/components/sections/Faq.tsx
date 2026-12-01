@@ -1,4 +1,5 @@
-import { faq } from "@/content/web/site";
+import { webContent } from "@/content/web";
+import type { Lang } from "@/lib/i18n";
 import Reveal from "../Reveal";
 
 /**
@@ -7,7 +8,9 @@ import Reveal from "../Reveal";
  * потоком — пары «вопрос-ответ» не приходится делить руками пополам,
  * и при добавлении вопроса ничего не надо перекладывать.
  */
-export default function Faq() {
+export default function Faq({ lang }: { lang: Lang }) {
+  const { faq } = webContent(lang);
+
   return (
     <section className="relative w-full py-28 sm:py-36">
       <div className="shell">
