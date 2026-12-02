@@ -1,0 +1,47 @@
+# ==================================================================
+#  Диагностика: SHA256-отпечаток публичной части ключа VPS_SSH_KEY.
+#
+#  Нужна, чтобы сверить секрет с /home/deploy/.ssh/authorized_keys на
+#  сервере (там: ssh-keygen -lf /home/deploy/.ssh/authorized_keys).
+#
+#  Что делает: восстанавливает публичный ключ из закрытого
+#  (ssh-keygen -y) и печатает ТОЛЬКО длину, SHA256-отпечаток и тип.
+#  Сам ключ, его комментарий и другие секреты не выводятся.
+#  К серверу не подключается, ничего не выкладывает и не меняет.
+#
+#  Запуск: push в parallax-static-vps, затрагивающий этот файл
+#  (кнопка Run workflow работает только для файлов из main).
+#  Секрет лежит в окружении vps, поэтому job ждёт Approve.
+# ==================================================================
+
+name: VPS key fingerprint (diagnostic)
+
+on:
+  push:
+    branches: [parallax-static-vps]
+    paths: [.github/workflows/vps-key-fingerprint.yml]
+
+permissions: {}
+
+jobs:
+  fingerprint:
+    runs-on: ubuntu-latest
+    environment: vps
+    steps:
+      - name: Отпечаток публичной части VPS_SSH_KEY
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SSH_KEY" ]; then echo "⛔ Секрет VPS_SSH_KEY пуст"; exit 1; fi
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$dir/key"
+          # -P '' : ключ с паролем не расшифруется, вместо запроса будет ошибка
+          ssh-keygen -y -P '' -f "$dir/key" > "$dir/key.pub" 2>/dev/null \
+            || { echo "⛔ Не удалось получить публичную часть (ключ повреждён или защищён паролем)"; exit 1; }
+          # Только длина, отпечаток и тип — без комментария ключа
+          line=$(ssh-keygen -lf "$dir/key.pub" -E sha256 | awk '{print $1, $2, $NF}')
+          echo "$line"
+          echo "VPS_SSH_KEY: \`$line\`" >> "$GITHUB_STEP_SUMMARY"

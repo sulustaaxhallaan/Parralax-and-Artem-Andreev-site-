@@ -1,5 +1,5 @@
 # ==================================================================
-#  Деплой статической копии Parallax Studio на VPS 5.129.210.143.
+#  Деплой статической копии Parallax Studio на VPS 147.45.170.108.
 #
 #  АКТИВЕН: срабатывает на push в parallax-static-vps. Пока переменная
 #  VPS_DEPLOY_ENABLED не равна true, он только собирает и проверяет
@@ -46,8 +46,8 @@
 #  выкладка получает только после подтверждения.
 #
 #  РУЧНОЙ ОТКАТ (с вашей машины):
-#    ssh deploy@5.129.210.143 'cd /var/www/parallax && ls -1dt releases/*/ && readlink current'
-#    ssh deploy@5.129.210.143 'cd /var/www/parallax && ln -sfn releases/<ID> current.tmp && mv -T current.tmp current'
+#    ssh deploy@147.45.170.108 'cd /var/www/parallax && ls -1dt releases/*/ && readlink current'
+#    ssh deploy@147.45.170.108 'cd /var/www/parallax && ln -sfn releases/<ID> current.tmp && mv -T current.tmp current'
 # ==================================================================
 
 name: Deploy static copy to VPS
@@ -68,7 +68,7 @@ concurrency:
 # Не секреты: адрес и так в конфиге Nginx, имя пользователя — тоже.
 # Вписаны прямо сюда, чтобы по коду было видно, кто и куда выкладывает.
 env:
-  VPS_HOST: 5.129.210.143
+  VPS_HOST: 147.45.170.108
   # Проверка после выкладки идёт по настоящему адресу сайта: с переходом
   # на HTTPS Nginx отдаёт сайт только по имени, а на голый IP отвечает 404.
   SITE_URL: https://parallax-art.ru
